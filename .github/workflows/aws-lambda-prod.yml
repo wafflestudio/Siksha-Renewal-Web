@@ -46,6 +46,8 @@ jobs:
       # ECR_REPOSITORY -> 리포지토리 이름(ex: siksha/distribtion) 
         run: |
           docker build \
+            --provenance=false \
+            --sbom=false \
             --build-arg ENV_MODE=production \
             -f .dockerfile \
             -t ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/${{ secrets.AWS_ECR_REPOSITORY }}:latest .
