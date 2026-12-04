@@ -24,7 +24,6 @@ jobs:
           echo "NEXT_PUBLIC_KAKAO_REDIRECTURI=${{ secrets.NEXT_PUBLIC_KAKAO_REDIRECTURI_DEV }}" >> .env
           echo "NEXT_PUBLIC_KAKAOMAP_RESTAPI=${{ secrets.NEXT_PUBLIC_KAKAOMAP_RESTAPI }}" >> .env
           echo "NEXT_PUBLIC_GOOGLE_CLIENTID=${{ secrets.NEXT_PUBLIC_GOOGLE_CLIENTID }}" >> .env
-          echo "NEXT_PUBLIC_GOOGLE_SECRET=${{ secrets.NEXT_PUBLIC_GOOGLE_SECRET }}" >> .env
           echo "NEXT_PUBLIC_GOOGLE_REDIRECTURI=${{ secrets.NEXT_PUBLIC_GOOGLE_REDIRECTURI_DEV }}" >> .env
           echo "NEXT_PUBLIC_APPLE_CLIENTID=${{ secrets.NEXT_PUBLIC_APPLE_CLIENTID }}" >> .env
           echo "NEXT_PUBLIC_APPLE_SECRET=${{ secrets.NEXT_PUBLIC_APPLE_SECRET }}" >> .env
@@ -48,6 +47,8 @@ jobs:
       # ECR_REPOSITORY -> 리포지토리 이름(ex: siksha/distribtion) 
         run: |
           docker build \
+            --provenance=false \
+            --sbom=false \
             --build-arg ENV_MODE=development \
             -f .dockerfile \
             -t ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/${{ secrets.AWS_ECR_REPOSITORY_DEV }}:latest .

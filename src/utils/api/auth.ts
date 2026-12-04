@@ -38,43 +38,12 @@ export const loginKakao = async (code: string): Promise<string> => {
     });
 };
 
-export const loginGoogle = async (code: string): Promise<string> => {
-  const response_type = "id_token";
-  const grantType = "authorization_code";
-  const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENTID;
-  const REST_SECRET_KEY = process.env.NEXT_PUBLIC_GOOGLE_SECRET;
-  const REDIRECT_URI = process.env.NEXT_PUBLIC_GOOGLE_REDIRECTURI;
-
-  return axios
-    .post(
-      `https://oauth2.googleapis.com/token?response_type=${response_type}&grant_type=${grantType}&client_id=${CLIENT_ID}&client_secret=${REST_SECRET_KEY}&redirect_uri=${REDIRECT_URI}&code=${code}`,
-      {},
-      { headers: { "Content-type": "application/x-www-form-urlencoded;charset=utf-8" } },
-    )
-    .then((res) => {
-      const {
-        data: { id_token },
-      } = res;
-      return id_token;
-    })
-    .then((id_token: string) =>
-      axios.post(
-        `${APIendpoint()}/auth/login/google`,
-        {},
-        {
-          headers: { Authorization: `Bearer ${id_token}` },
-        },
-      ),
-    )
-    .then((res) => {
-      const {
-        data: { access_token: accessToken },
-      } = res;
-      return accessToken;
-    })
-    .catch((e) => {
-      throw e;
-    });
+export const loginGoogle = async (code: string, state: string): Promise<string> => {
+  const { data } = await axios.post<{ access_token: string }>("/api/auth/google/exchange", {
+    code,
+    state,
+  });
+  return data.access_token;
 };
 
 export const loginApple = async (id_token: string): Promise<string> => {
