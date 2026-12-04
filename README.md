@@ -66,8 +66,15 @@ yarn start
 
 ### Environment Variables
 
-배포시 필요한 환경 변수는 GitHub Secrets로 관리되고 있습니다.
-- 로컬에서 동작시킬경우, 소셜로그인을 위해 앞선 언급대로 로컬에 env 파일 설정이 필요합니다.
+배포 빌드용 환경 변수는 GitHub Secrets에서 가져옵니다. Google 로그인에 필요한 환경 변수는 다음과 같습니다.
+
+| 변수 | 설정 위치 |
+| --- | --- |
+| `NEXT_PUBLIC_GOOGLE_CLIENTID` | 기존 Google OAuth 클라이언트 ID를 GitHub Actions에서 빌드에 전달 |
+| `NEXT_PUBLIC_GOOGLE_REDIRECTURI` | 환경별 등록된 `/auth/google/` URI를 GitHub Actions에서 빌드에 전달 |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | 개발·운영 Next.js Lambda의 런타임 환경 변수 |
+
+로컬 Google 로그인 검증에는 Google에 등록된 로컬 리디렉션 URI와 개발용 설정을 `.env.local`에 지정합니다. Google 로그인은 Next.js 서버가 실행되는 배포에서 사용할 수 있습니다.
 
 ### Current Status
 

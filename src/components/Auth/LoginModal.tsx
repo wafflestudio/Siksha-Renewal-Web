@@ -21,10 +21,7 @@ export default function LoginModal({ onClose }: LoginModalProps) {
   };
 
   const handleGoogleLogin = () => {
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENTID;
-    const redirectUri = process.env.NEXT_PUBLIC_GOOGLE_REDIRECTURI;
-    const googleUrl = `https://accounts.google.com/o/oauth2/v2/auth?scope=https://www.googleapis.com/auth/userinfo.email&response_type=code&redirect_uri=${redirectUri}&client_id=${clientId}`;
-    window.location.href = googleUrl;
+    window.location.href = "/api/auth/google/start";
   };
 
   // js 스크립트안쓰고 href로 처리하면 apple passkey제공시 지멋대로 "/login"으로 리다이렉트됨 -> js로 처리
