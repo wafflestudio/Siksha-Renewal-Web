@@ -76,6 +76,10 @@ yarn start
 
 로컬 Google 로그인 검증에는 Google에 등록된 로컬 리디렉션 URI와 개발용 설정을 `.env.local`에 지정합니다. Google 로그인은 Next.js 서버가 실행되는 배포에서 사용할 수 있습니다.
 
+카카오 로그인도 `/api/auth/kakao/start`에서 state를 HttpOnly 쿠키에 저장하고 `/api/auth/kakao/exchange`에서 비교한 뒤 서버에서 토큰을 교환합니다. 기존 `NEXT_PUBLIC_KAKAO_RESTAPI`, `NEXT_PUBLIC_KAKAO_REDIRECTURI`를 그대로 사용하며 추가 시크릿은 필요하지 않습니다.
+
+Apple 로그인은 `NEXT_PUBLIC_APPLE_CLIENTID`, `NEXT_PUBLIC_APPLE_REDIRECTURI`만 사용합니다. 클라이언트 시크릿은 필요하지 않으므로 빌드 환경 변수에 넣지 않습니다.
+
 ### Current Status
 
 - 미개발 상태에서 시작해서 기능적인 부분은 전부 완성했으나, 기술적 부채들을 해결할 필요가 있습니다.

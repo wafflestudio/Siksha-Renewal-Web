@@ -2,10 +2,16 @@ import styled from "styled-components";
 import React from "react";
 import BackClickable from "components/general/BackClickable";
 import UseCurrentTheme from "hooks/UseCurrentTheme";
+import { APPLE_ID_TOKEN_KEY } from "utils/appleLogin";
 
 interface LoginModalProps {
   onClose: () => void;
   onSubmit?: () => void;
+}
+
+function createAppleState() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export default function LoginModal({ onClose }: LoginModalProps) {
@@ -13,11 +19,7 @@ export default function LoginModal({ onClose }: LoginModalProps) {
   const isDark = currentTheme === "dark";
 
   const handleKakaoLogin = () => {
-    const restApiKey = process.env.NEXT_PUBLIC_KAKAO_RESTAPI;
-    const redirectUri = process.env.NEXT_PUBLIC_KAKAO_REDIRECTURI;
-    const kakaoUrl = `https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=${restApiKey}&redirect_uri=${redirectUri}`;
-
-    window.location.href = kakaoUrl;
+    window.location.href = "/api/auth/kakao/start";
   };
 
   const handleGoogleLogin = () => {
@@ -30,20 +32,23 @@ export default function LoginModal({ onClose }: LoginModalProps) {
     const clientId = process.env.NEXT_PUBLIC_APPLE_CLIENTID!;
     const redirectUri = process.env.NEXT_PUBLIC_APPLE_REDIRECTURI!;
 
+    const state = createAppleState();
+
     window.AppleID.auth.init({
       clientId: clientId,
       scope: "email",
       redirectURI: redirectUri,
-      state: String(new Date().getTime()),
+      state,
       usePopup: true,
     });
 
-    window.AppleID.auth.signIn().then((response: any) => {
-      const {
-        authorization: { id_token },
-      } = response;
+    window.AppleID.auth.signIn().then((response: SigninResponse) => {
+      const { id_token, state: returnedState } = response.authorization;
+      if (!id_token || returnedState !== state) return;
 
-      window.location.href = `/auth/apple?id_token=${id_token}`;
+      // id_token을 URL에 싣지 않고 같은 탭의 sessionStorage로 콜백 페이지에 넘긴다.
+      sessionStorage.setItem(APPLE_ID_TOKEN_KEY, id_token);
+      window.location.href = "/auth/apple";
     });
   };
 

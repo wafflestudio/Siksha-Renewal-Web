@@ -1,30 +1,47 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { loginKakao } from "utils/api/auth";
 import useAuth from "hooks/UseAuth";
-import useError from "hooks/useError";
 
 export default function Auth() {
-  const router = useRouter();
   const { login } = useAuth();
-  const { onHttpError } = useError();
+  const router = useRouter();
+  const started = useRef(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const params = new URL(document.location.toString()).searchParams;
+    if (started.current) return;
+    started.current = true;
+
+    const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
+    const state = params.get("state");
+    window.history.replaceState(null, "", window.location.pathname);
 
     if (!code) {
-      router.push("/");
+      router.replace("/");
+      return;
+    }
+    if (!state) {
+      setFailed(true);
       return;
     }
 
-    loginKakao(code)
+    loginKakao(code, state)
       .then((accessToken) => {
         login(accessToken);
-        router.push("/");
+        router.replace("/");
       })
-      .catch(onHttpError);
-  }, []);
-  return <></>;
+      .catch(() => setFailed(true));
+  }, [login, router]);
+
+  if (!failed) return null;
+
+  return (
+    <div role="alert">
+      <p>카카오 로그인에 실패했어요.</p>
+      <a href="/api/auth/kakao/start">다시 시도</a>
+    </div>
+  );
 }

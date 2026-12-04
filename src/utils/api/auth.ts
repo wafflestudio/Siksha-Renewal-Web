@@ -2,40 +2,12 @@ import axios from "axios";
 import APIendpoint from "constants/constants";
 import { User, RawUser } from "types";
 
-export const loginKakao = async (code: string): Promise<string> => {
-  const grantType = "authorization_code";
-  const REST_API_KEY = process.env.NEXT_PUBLIC_KAKAO_RESTAPI;
-  const REDIRECT_URI = process.env.NEXT_PUBLIC_KAKAO_REDIRECTURI;
-
-  return axios
-    .post(
-      `https://kauth.kakao.com/oauth/token?grant_type=${grantType}&client_id=${REST_API_KEY}&redirect_uri=${REDIRECT_URI}&code=${code}`,
-      {},
-      { headers: { "Content-type": "application/x-www-form-urlencoded;charset=utf-8" } },
-    )
-    .then((res) => {
-      const { access_token } = res.data;
-      return access_token;
-    })
-    .then((access_token: string) =>
-      axios.post(
-        `${APIendpoint()}/auth/login/kakao`,
-        {},
-        {
-          headers: { Authorization: `Bearer ${access_token}` },
-        },
-      ),
-    )
-    .then((res) => {
-      const {
-        data: { access_token: accessToken },
-      } = res;
-      return accessToken;
-    })
-    .catch((e) => {
-      console.error("message", e.message);
-      throw e;
-    });
+export const loginKakao = async (code: string, state: string): Promise<string> => {
+  const { data } = await axios.post<{ access_token: string }>("/api/auth/kakao/exchange", {
+    code,
+    state,
+  });
+  return data.access_token;
 };
 
 export const loginGoogle = async (code: string, state: string): Promise<string> => {
